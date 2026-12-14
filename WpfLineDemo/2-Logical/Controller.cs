@@ -785,10 +785,67 @@ namespace MindMap._2_Logical
                 mmd.Lines.Add(line.Clone());
             }
 
+            // Arm the Ctrl+T plain-text conversion (not for a copy made while editing a node).
+            _lastCopy = IsEditingActive || _selectionBlock.Count == 0
+                ? null
+                : _selectionBlock.Select(sb => new CopiedNode(sb.Item1.X, sb.Item1.Y, sb.Item2.ActualWidth, sb.Item1.Text)).ToList();
+            _lastCopyTime = DateTime.UtcNow;
+
             mmd.Normalize();
             Clipboard.SetText(mmd.Serialize());
-            
+
             ClearSelections();
+        }
+
+        private record CopiedNode(double X, double Y, double Width, string Text);
+
+        private static readonly TimeSpan PLAIN_TEXT_WINDOW = TimeSpan.FromSeconds(3);
+        private List<CopiedNode>? _lastCopy;
+        private DateTime _lastCopyTime;
+
+        /// <summary>
+        /// Ctrl+T shortly after Ctrl+C: replace the clipboard with the copied texts as plain text,
+        /// grouped into columns by the nodes' left edges.
+        /// </summary>
+        public void ConvertLastCopyToPlainText()
+        {
+            if (IsEditingActive || _lastCopy == null || DateTime.UtcNow - _lastCopyTime > PLAIN_TEXT_WINDOW)
+            {
+                return;
+            }
+
+            List<List<CopiedNode>> columns = splitIntoColumns(_lastCopy);
+            string text = string.Join("\r\n\r\n",
+                columns.Select(col => string.Join("\r\n", col.OrderBy(n => n.Y).ThenBy(n => n.X).Select(n => n.Text))));
+
+            Clipboard.SetText(text);
+            _lastCopy = null; // one conversion per copy
+
+            Context.MainWindow.ShowToast("Obsah schránky byl převeden na prostý text");
+        }
+
+        /// <summary>
+        /// 1D gap clustering of left edges: sorted left-to-right, a new column starts wherever
+        /// the gap to the previous left edge exceeds half the median node width (at least 30 px).
+        /// </summary>
+        private static List<List<CopiedNode>> splitIntoColumns(List<CopiedNode> nodes)
+        {
+            List<double> widths = nodes.Select(n => n.Width).OrderBy(w => w).ToList();
+            double medianWidth = widths[widths.Count / 2];
+            double threshold = Math.Max(30, medianWidth / 2);
+
+            var columns = new List<List<CopiedNode>>();
+            double? previousLeft = null;
+            foreach (CopiedNode node in nodes.OrderBy(n => n.X))
+            {
+                if (previousLeft == null || node.X - previousLeft.Value > threshold)
+                {
+                    columns.Add(new List<CopiedNode>());
+                }
+                columns[^1].Add(node);
+                previousLeft = node.X;
+            }
+            return columns;
         }
 
 

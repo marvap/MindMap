@@ -137,6 +137,9 @@
                     <Border Grid.Column="0" Style="{StaticResource KeyChip}"><TextBlock Style="{StaticResource KeyText}" Text="Ctrl + C"/></Border>
                     <TextBlock Grid.Column="1" Style="{StaticResource DescText}" Text="Kopírovat vybrané uzly (i s jejich spojnicemi)"/></Grid>
                 <Grid Margin="0,1"><Grid.ColumnDefinitions><ColumnDefinition Width="160"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Style="{StaticResource KeyChip}"><TextBlock Style="{StaticResource KeyText}" Text="Ctrl + T"/></Border>
+                    <TextBlock Grid.Column="1" Style="{StaticResource DescText}" Text="Do 3 s po Ctrl + C: převést schránku na prostý text (po sloupcích podle levého okraje)"/></Grid>
+                <Grid Margin="0,1"><Grid.ColumnDefinitions><ColumnDefinition Width="160"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                     <Border Grid.Column="0" Style="{StaticResource KeyChip}"><TextBlock Style="{StaticResource KeyText}" Text="Ctrl + V"/></Border>
                     <TextBlock Grid.Column="1" Style="{StaticResource DescText}" Text="Vložit ze schránky"/></Grid>
 

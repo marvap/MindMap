@@ -240,6 +240,10 @@ namespace WpfLineDemo
                 {
                     Context.Controller.Paste();
                 }
+                else if (e.Key == Key.T)
+                {
+                    Context.Controller.ConvertLastCopyToPlainText(); // only within 3 s after Ctrl+C
+                }
                 else if (e.Key == Key.OemPlus || e.Key == Key.Add)
                 {
                     Context.Controller.ChangeFontSize(+1);
@@ -273,6 +277,27 @@ namespace WpfLineDemo
             {
                 Context.Controller.ClearSelections();
             }
+        }
+
+        /// <summary>Show a short message for 2 s, then fade it out.</summary>
+        public void ShowToast(string message)
+        {
+            ToastText.Text = message;
+            Toast.Visibility = Visibility.Visible;
+
+            var animation = new System.Windows.Media.Animation.DoubleAnimationUsingKeyFrames();
+            animation.KeyFrames.Add(new System.Windows.Media.Animation.DiscreteDoubleKeyFrame(1, TimeSpan.Zero));
+            animation.KeyFrames.Add(new System.Windows.Media.Animation.DiscreteDoubleKeyFrame(1, TimeSpan.FromSeconds(2)));
+            animation.KeyFrames.Add(new System.Windows.Media.Animation.LinearDoubleKeyFrame(0, TimeSpan.FromSeconds(2.6)));
+            animation.Completed += (_, _) =>
+            {
+                if (Toast.Opacity == 0) // not restarted by a newer toast meanwhile
+                {
+                    Toast.Visibility = Visibility.Collapsed;
+                }
+            };
+
+            Toast.BeginAnimation(OpacityProperty, animation); // replaces any running fade
         }
 
         private void ShowHelp()

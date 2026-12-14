@@ -6,6 +6,7 @@
         KeyUp="Window_KeyUp"
         TextInput="Window_TextInput">
 
+    <Grid>
     <DockPanel>
         <!-- Breadcrumb bar: full width, right under the top edge -->
         <Border DockPanel.Dock="Top"
@@ -35,5 +36,20 @@
         <Canvas Name="MyCanvas" Background="White"
                 MouseLeftButtonDown="MyCanvas_MouseLeftButtonDown" />
     </DockPanel>
+
+        <!-- Short notification that fades out (see ShowToast) -->
+        <Border x:Name="Toast"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Bottom"
+                Margin="0,0,0,40"
+                Padding="16,8"
+                CornerRadius="6"
+                Background="#E0303030"
+                IsHitTestVisible="False"
+                Opacity="0"
+                Visibility="Collapsed">
+            <TextBlock x:Name="ToastText" Foreground="White" FontSize="14" />
+        </Border>
+    </Grid>
 
 </Window>
