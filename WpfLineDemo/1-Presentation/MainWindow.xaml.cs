@@ -52,14 +52,12 @@ namespace WpfLineDemo
 
         private void MyCanvas_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
-            if (e.ClickCount == 2)
+            // Ctrl+double-click creates a node. A plain double-click on the canvas does nothing,
+            // so its second press must still start a rubber-band selection (click + quick drag
+            // is otherwise swallowed as a double-click).
+            if (e.ClickCount == 2 && (Keyboard.IsKeyDown(Key.LeftCtrl) || Keyboard.IsKeyDown(Key.RightCtrl)))
             {
-                // Ctrl+double-click creates a node; a plain double-click on the canvas does nothing
-                // (same split as on a node: Ctrl = content, plain = hierarchy).
-                if (Keyboard.IsKeyDown(Key.LeftCtrl) || Keyboard.IsKeyDown(Key.RightCtrl))
-                {
-                    Context.Controller.CanvasDoubleClicked(e.GetPosition(MyCanvas));
-                }
+                Context.Controller.CanvasDoubleClicked(e.GetPosition(MyCanvas));
             }
             else
             {

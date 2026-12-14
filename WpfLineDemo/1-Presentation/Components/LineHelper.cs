@@ -76,7 +76,10 @@ namespace MindMap.Presentation.Components
                 X1 = x1,
                 Y1 = y1,
                 X2 = x2,
-                Y2 = y2
+                Y2 = y2,
+                // Lines pile up on the canvas (erasing adds a white copy); excluding them from
+                // hit testing keeps mouse handling fast. Clicks fall through to the canvas/node below.
+                IsHitTestVisible = false
             };
 
             line.Stroke = visible ? Brushes.Black : Brushes.White;
