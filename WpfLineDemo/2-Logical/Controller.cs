@@ -634,7 +634,7 @@ namespace MindMap._2_Logical
             }
         }
 
-        private static readonly TimeSpan SAVE_CURSOR_MIN_DURATION = TimeSpan.FromSeconds(1);
+        private static readonly TimeSpan SAVE_CURSOR_MIN_DURATION = TimeSpan.FromSeconds(0.5);
         private DispatcherTimer? _saveCursorTimer;
 
         /// <summary>Keeps the wait cursor up for at least SAVE_CURSOR_MIN_DURATION without blocking the UI.</summary>
