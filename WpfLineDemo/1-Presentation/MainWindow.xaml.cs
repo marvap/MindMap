@@ -307,6 +307,7 @@ namespace WpfLineDemo
             Loaded += (_, _) =>
             {
                 _adornerLayer = AdornerLayer.GetAdornerLayer(MyCanvas);
+                Context.Controller.OpenWorkFileIfExists();
             };
 
             //MyCanvas.MouseLeftButtonDown += MyCanvas_MouseLeftButtonDown;

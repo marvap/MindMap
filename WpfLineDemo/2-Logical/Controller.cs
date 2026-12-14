@@ -583,13 +583,7 @@ namespace MindMap._2_Logical
             string fileName = null;
             if (string.IsNullOrEmpty(path))
             {
-                string pathBase = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-                string fullDefaultPath = Path.Combine(pathBase, DATA_SUBFOLDER);
-                if (!Directory.Exists(fullDefaultPath))
-                {
-                    Directory.CreateDirectory(fullDefaultPath);
-                }
-                directory = fullDefaultPath;
+                directory = ensureDataDirectory();
                 fileName = "MyMindMap.mmd";
             }
             else
@@ -662,14 +656,11 @@ namespace MindMap._2_Logical
             _saveCursorTimer.Start();
         }
 
+        private const string WORK_FILE_NAME = "Work.mmd";
+
         public void Open()
         {
-            string pathBase = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-            string fullDefaultPath = Path.Combine(pathBase, DATA_SUBFOLDER);
-            if (!Directory.Exists(fullDefaultPath))
-            {
-                Directory.CreateDirectory(fullDefaultPath);
-            }
+            string fullDefaultPath = ensureDataDirectory();
 
             var dialog = new Microsoft.Win32.OpenFileDialog
             {
@@ -684,32 +675,57 @@ namespace MindMap._2_Logical
             if (result.HasValue && result.Value)
             {
                 conditionalSaveOfCurrentProject();
+                openFile(dialog.FileName);
+            }
+        }
 
-                string content = File.ReadAllText(dialog.FileName, Encoding.UTF8);
-                MindMapData mmd = MindMapData.Deserialize(content);
-                _dataSaved = mmd.Serialize(); // content was normalized while deserializing
-                Context.MainWindow.MyCanvas.Children.Clear();
+        /// <summary>At startup: open Work.mmd from the data directory if it exists.</summary>
+        public void OpenWorkFileIfExists()
+        {
+            string path = Path.Combine(ensureDataDirectory(), WORK_FILE_NAME);
+            if (File.Exists(path))
+            {
+                openFile(path);
+            }
+        }
 
-                resetToRoot(mmd); // root = current level, path reset
-                Context.CurrFilePath = dialog.FileName;
-                _items.Clear();
+        private string ensureDataDirectory()
+        {
+            string pathBase = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            string fullDefaultPath = Path.Combine(pathBase, DATA_SUBFOLDER);
+            if (!Directory.Exists(fullDefaultPath))
+            {
+                Directory.CreateDirectory(fullDefaultPath);
+            }
+            return fullDefaultPath;
+        }
 
-                drawEverythigFromData(Context.CurrProject);
-                updateNavChrome();
+        private void openFile(string filePath)
+        {
+            string content = File.ReadAllText(filePath, Encoding.UTF8);
+            MindMapData mmd = MindMapData.Deserialize(content);
+            _dataSaved = mmd.Serialize(); // content was normalized while deserializing
+            Context.MainWindow.MyCanvas.Children.Clear();
 
-                Context.MainWindow.Title = "Mind Map - " + Context.CurrFilePath;
-                if (mmd.WindowSize.Width > 50 && mmd.WindowSize.Height > 50)
-                {
-                    Context.MainWindow.Width = mmd.WindowSize.Width;
-                    Context.MainWindow.Height = mmd.WindowSize.Height;
-                }
-                Context.MainWindow.WindowState = mmd.WindowState;
+            resetToRoot(mmd); // root = current level, path reset
+            Context.CurrFilePath = filePath;
+            _items.Clear();
 
-                // Auto-open the date overview if anything in the hierarchy has a date.
-                if (CollectDatedElements().Any())
-                {
-                    Context.MainWindow.ShowDateOverview();
-                }
+            drawEverythigFromData(Context.CurrProject);
+            updateNavChrome();
+
+            Context.MainWindow.Title = "Mind Map - " + Context.CurrFilePath;
+            if (mmd.WindowSize.Width > 50 && mmd.WindowSize.Height > 50)
+            {
+                Context.MainWindow.Width = mmd.WindowSize.Width;
+                Context.MainWindow.Height = mmd.WindowSize.Height;
+            }
+            Context.MainWindow.WindowState = mmd.WindowState;
+
+            // Auto-open the date overview if anything in the hierarchy has a date.
+            if (CollectDatedElements().Any())
+            {
+                Context.MainWindow.ShowDateOverview();
             }
         }
 
